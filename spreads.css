@@ -1298,3 +1298,7 @@
   padding-bottom: 24px;
   user-select: text;
 }
+
+/* 解完牌：再问一件 / 转给 AI 解 并排 */
+#tableFoot:has(#btnRelay:not([hidden])) { display:flex; justify-content:center; gap:12px; }
+#tableFoot:has(#btnRelay:not([hidden])) .crimson-btn { width:min(172px,44%); margin:0; letter-spacing:.08em; text-indent:.08em; font-size:16px; }

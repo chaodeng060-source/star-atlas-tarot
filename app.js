@@ -135,6 +135,7 @@
   const tableFoot = byId('tableFoot');
   const btnFlipCard = byId('btnFlipCard');
   const btnNewReading = byId('btnNewReading');
+  const btnRelay = byId('btnRelay');
 
   const flightLayer = byId('flightLayer');
   const zoomBackdrop = byId('zoomBackdrop');
@@ -2410,7 +2411,7 @@
     drawDock.hidden = p !== 'draw';
     tableFoot.hidden = p !== 'placed' && p !== 'revealed';
     btnFlipCard.hidden = p !== 'placed';
-    btnNewReading.hidden = p !== 'revealed';
+    btnNewReading.hidden = btnRelay.hidden = p !== 'revealed';
 
     if (!mix) teardownMix();
     if (p === 'open') {
@@ -2566,6 +2567,58 @@
 
   btnReset.addEventListener('click', startFreshSession);
   btnNewReading.addEventListener('click', startFreshSession);
+
+  // ---- 把这一局写成一段字，交给 AI 接着解 ----
+  function relayText() {
+    const sp = activeSpread();
+    const def = activeDeckDef();
+    const q = state.question.trim();
+    const rows = sp.positions.map((pos, i) => {
+      const rev = state.revealedCards[state.placedCards[i]?.backId];
+      if (!rev) return '';
+      const card = def.cards[rev.cardId];
+      const orient = def.reversals === false ? '' : rev.reversed ? '（逆位）' : '（正位）';
+      return `${positionTitle(sp, i)}：${card.name}${orient}${pos.hint ? `｜${pos.hint}` : ''}`;
+    }).filter(Boolean);
+    return [
+      '我抽了一把牌，帮我解一下，直说就好。',
+      q ? `我想问：${q}` : '我没写问题，你先看牌说说。',
+      `${def.name} · 牌阵：${sp.name}`,
+      '',
+      ...rows,
+    ].join('\n');
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.readOnly = true;
+      box.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      return ok;
+    }
+  }
+
+  let relayTimer = 0;
+  function relaySay(words) {
+    btnRelay.textContent = words;
+    clearTimeout(relayTimer);
+    relayTimer = setTimeout(() => { btnRelay.textContent = '转给 AI 解'; }, 2200);
+  }
+
+  btnRelay.addEventListener('click', async () => {
+    const text = relayText();
+    const copy = async () => relaySay(await copyText(text) ? '已复制，去粘贴' : '没复制上，截图吧');
+    if (window.__tarotRelay) window.__tarotRelay(text, copy);
+    else await copy();
+  });
 
   // ---- 抽牌逻辑：牌顶 / 报数 / 弧形摊开选牌（与开场同款弧线，弧顶朝上、每张 >= 78px、一屏 9~11 张、左右划带惯性） ----
   let drawBusy = false;
@@ -3374,7 +3427,7 @@
       atlasShell.classList.add('is-dawn-lit');
       tableFoot.hidden = false;
       btnFlipCard.hidden = true;
-      btnNewReading.hidden = false;
+      btnNewReading.hidden = btnRelay.hidden = false;
     }
     flipBusy = false;
   }
