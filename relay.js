@@ -49,7 +49,7 @@
   function choose(text, copy) {
     const list = load();
     const grid = make('div', { className: 'relay-grid' });
-    for (const ai of list) grid.append(button(ai.name, () => ask(ai, text, copy)));
+    for (const ai of list) grid.append(button(ai.name, () => confirm(ai, text, copy)));
     grid.append(button(list.length ? '再加一个' : '填上我的 AI', () => edit(null, text, copy)));
     grid.append(button('只复制', () => { sheet.close(); copy(); }));
     const body = make('div', {}, grid);
@@ -59,6 +59,15 @@
       body.append(row);
     }
     open('给谁解', body);
+  }
+
+  function confirm(ai, text, copy) {
+    open(`发给${ai.name}？`, make('div', {},
+      make('div', { className: 'relay-answer relay-preview', textContent: text }),
+      make('p', { className: 'relay-note', textContent: `会发到 ${new URL(endpoint(ai.url)).host}` }),
+      make('div', { className: 'relay-grid' },
+        button('返回', () => choose(text, copy)),
+        button('确认发送', () => ask(ai, text, copy)))));
   }
 
   function edit(ai, text, copy) {

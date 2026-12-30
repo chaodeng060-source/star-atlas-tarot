@@ -1320,3 +1320,8 @@
 .relay-note { margin:0; font-size:13px; line-height:1.6; opacity:.85; }
 .relay-answer { margin-top:12px; font-size:16px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
 [data-theme="day"] .relay-form input, [data-theme="day"] .relay-form textarea { background:#fffdf7; border-color:#b9925a; }
+.relay-preview {
+  max-height:34dvh; overflow-y:auto; padding:10px 12px; border:1px solid #c793508c; border-radius:4px;
+  font-size:14px; line-height:1.7; text-align:left;
+}
+.relay-preview + .relay-note { margin-top:8px; }
