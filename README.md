@@ -2,6 +2,8 @@
 
 一张会随昼夜变样的塔罗桌。白天是白金圣堂，羽毛贴着石柱往下落；入夜是古鎏金剧场，烛火、薄雾和旧木桌。
 
+**[点开就能抽牌 →](https://chaodeng060-source.github.io/star-atlas-tarot/)**
+
 纯网页，没有后端，不联网，不收集任何东西。抽牌记录只存在你自己的浏览器里。
 
 | 白天 | 夜里 |
@@ -19,7 +21,7 @@
 
 ## 怎么打开
 
-下载后直接双击 `index.html`，或者放到任意静态网站上。用 GitHub Pages 的话，在仓库 Settings → Pages 里选 `main` 分支根目录。
+直接用[在线版](https://chaodeng060-source.github.io/star-atlas-tarot/)就行。想自己留一份，下载后双击 `index.html`，或者放到任意静态网站上。用 GitHub Pages 的话，在仓库 Settings → Pages 里选 `main` 分支根目录。
 
 本地起一个也行：
 
