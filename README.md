@@ -4,7 +4,7 @@
 
 **[点开就能抽牌 →](https://chaodeng060-source.github.io/star-atlas-tarot/)**
 
-纯网页，没有后端，不收集任何东西。抽牌记录只存在你自己的浏览器里。只有你自己填了 AI 接口、点了「确认发送」，才会联网。
+纯网页，没有后端，不收集任何东西。抽牌记录只存在你自己的浏览器里。
 
 | 白天 | 夜里 |
 | :---: | :---: |
@@ -17,7 +17,7 @@
 - **牌阵**：韦特有常见 9 种和分类目录；雷诺曼有三张、五张、九宫格和 36 张大桌
 - **自定义牌阵**：自己摆位置、写牌位提问，存在本机
 - **先看牌之间怎么牵着，再看单张**：同花色、同数字、正逆位比例和牌位关联会先列出来
-- **抽完转给 AI 解**：填上你自己的 AI，点它的名字，确认后牌面直接发过去，当场看解读。不想填就一键复制
+- **抽完转给 AI 解**：嵌进自己的前端，选好名字点确认，牌面直接进聊天。单独打开就一键复制
 - **日夜两套场景**：6 点入白天，18 点入夜。点左上角切换，长按恢复自动
 
 ## 怎么打开
@@ -32,24 +32,27 @@ python3 -m http.server 8000
 
 然后打开 `http://localhost:8000`。推荐手机竖屏。
 
-## 接上自己的 AI
+## 接进自己的前端
 
-抽完点「转给 AI 解」→「填上我的 AI」，写名字、接口地址、模型和 API key。接口要兼容 OpenAI 的 `chat/completions` 格式，并且允许网页直接连。「它是谁」里可以写人设，它就用自己的口气解。
-
-key 明文存在你这台设备的浏览器里，牌面只发给你填的地址。别在公用设备上填。
-
-有自己的聊天页面，想让牌直接进聊天框？在 `index.html` 里、`relay.js` 之前加一段：
+有自己的聊天页面，就把塔罗嵌进去，抽完的牌直接进你的聊天框。不用改塔罗的代码，也不用部署，把下面这段放进你的页面：
 
 ```html
+<iframe id="tarot" allow="clipboard-write"
+  src="https://chaodeng060-source.github.io/star-atlas-tarot/?ai=小星,小月"
+  style="width:100%;height:100dvh;border:0"></iframe>
+
 <script>
-  // text 是整理好的牌面，copy() 是复制
-  window.__tarotRelay = (text, copy) => {
-    parent.postMessage({ type: 'tarot', text }, location.origin);
-  };
+  addEventListener('message', e => {
+    if (e.source !== document.getElementById('tarot').contentWindow || e.data?.type !== 'tarot:ask') return;
+    // to 是选中的名字，text 是整理好的问题和牌面
+    sendMessage(e.data.to, e.data.text); // 换成你自己发消息的函数
+  });
 </script>
 ```
 
-你的页面用同源 iframe 打开塔罗，监听 `message`，核对 `event.origin` 后把 `text` 发出去就行。
+`?ai=` 后面写你家 AI 的名字，几个就用逗号隔开，抽完会列出来让你选。不写就只有一个「发到聊天」。
+
+发之前会先给你看一遍要发的字，点「确认发送」才走。单独打开塔罗时，「转给 AI 解」是一键复制。
 
 ## 致谢
 

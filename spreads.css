@@ -1303,25 +1303,14 @@
 #tableFoot:has(#btnRelay:not([hidden])) { display:flex; justify-content:center; gap:12px; }
 #tableFoot:has(#btnRelay:not([hidden])) .crimson-btn { width:min(172px,44%); margin:0; letter-spacing:.08em; text-indent:.08em; font-size:16px; }
 
-/* 转给 AI 解：选人、填接口、看回信 */
-#relaySheet { max-height:min(82dvh,640px); overflow-y:auto; }
+/* 转给 AI 解：选人、确认 */
 .relay-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
-.relay-grid .crimson-btn, .relay-form .crimson-btn {
+.relay-grid .crimson-btn {
   width:100%; margin:0; padding:0 8px; font-size:16px; letter-spacing:.06em; text-indent:.06em;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-.relay-edit { display:flex; flex-wrap:wrap; justify-content:center; gap:2px 12px; margin-top:8px; }
-#relaySheet .relay-form { gap:10px; margin-top:12px; text-align:left; }
-.relay-form label { display:grid; gap:4px; font-size:14px; }
-.relay-form input, .relay-form textarea {
-  width:100%; min-height:42px; box-sizing:border-box; padding:8px 10px; border:1px solid #c793508c; border-radius:4px;
-  background:rgba(14,7,5,.6); color:inherit; font:16px/1.5 var(--font-zh); resize:vertical;
-}
-.relay-note { margin:0; font-size:13px; line-height:1.6; opacity:.85; }
-.relay-answer { margin-top:12px; font-size:16px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
-[data-theme="day"] .relay-form input, [data-theme="day"] .relay-form textarea { background:#fffdf7; border-color:#b9925a; }
+.relay-grid .crimson-btn:last-child:nth-child(odd) { grid-column:1 / -1; }
 .relay-preview {
-  max-height:34dvh; overflow-y:auto; padding:10px 12px; border:1px solid #c793508c; border-radius:4px;
-  font-size:14px; line-height:1.7; text-align:left;
+  max-height:34dvh; margin-top:12px; padding:10px 12px; overflow-y:auto; border:1px solid #c793508c; border-radius:4px;
+  font-size:14px; line-height:1.7; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
 }
-.relay-preview + .relay-note { margin-top:8px; }
