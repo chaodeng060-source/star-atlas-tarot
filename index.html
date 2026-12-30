@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0504">
+<link rel="icon" href="data:,">
+<title>星图塔罗</title>
+<script src="light.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="mix.css?v=8">
+<link rel="stylesheet" href="day.css?v=19">
+<link rel="stylesheet" href="spreads.css?v=2">
+<link rel="stylesheet" href="decks.css?v=1">
+</head>
+<body>
+<div class="atlas-shell" id="atlasShell">
+  <!-- 剧场拱框底景、烛火与烟、夜雾与翻牌后第一线天光 -->
+  <div class="theatre-stage" id="theatreStage" aria-hidden="true">
+    <div class="stage-anchor">
+      <img class="theatre-bg" alt="" decoding="async">
+      <canvas class="curtain-sprite curtain-drape-l" width="68" height="260"></canvas>
+      <canvas class="curtain-sprite curtain-tassel-l" width="48" height="126"></canvas>
+      <canvas class="curtain-sprite curtain-drape-r" width="68" height="260"></canvas>
+      <canvas class="curtain-sprite curtain-tassel-r" width="48" height="126"></canvas>
+      <div class="stage-sky"></div>
+      <div class="moon-halo-ring"></div>
+      <span class="intro-star-hint"></span>
+      <div class="candle-snuff cs1"></div>
+      <div class="candle-snuff cs2"></div>
+      <div class="candle-snuff cs3"></div>
+      <div class="candle-snuff cs4"></div>
+      <div class="candle-snuff cs5"></div>
+      <div class="candle-snuff cs6"></div>
+      <div class="candle-snuff cs7"></div>
+      <div class="candle-flame cf1"></div>
+      <div class="candle-flame cf2"></div>
+      <div class="candle-flame cf3"></div>
+      <div class="candle-flame cf4"></div>
+      <div class="candle-flame cf5"></div>
+      <div class="candle-flame cf6"></div>
+      <div class="candle-flame cf7"></div>
+      <div class="smoke-wisp sw1"></div>
+      <div class="smoke-wisp sw2"></div>
+      <div class="ambient-dim-left"></div>
+      <div class="ambient-dim-right"></div>
+      <canvas class="mist-canvas" id="mistCanvas" width="361" height="280"></canvas>
+      <div class="fx-layer" id="fxLayer"></div>
+      <div class="stage-halo"></div>
+      <div class="stage-pool"></div>
+      <div class="stage-ray"></div>
+    </div>
+    <div class="stage-vignette"></div>
+  </div>
+
+  <div class="day-air" aria-hidden="true">
+    <canvas class="plume-sky"></canvas>
+    <i class="sunmote" style="left:58%;top:15%;width:5px;height:5px;--d:14s;--w:0s;--dx:-26px;--dy:42px"></i>
+    <i class="sunmote" style="left:47%;top:21%;width:4px;height:4px;--d:17s;--w:-4s;--dx:-20px;--dy:36px"></i>
+    <i class="sunmote" style="left:61%;top:25%;width:5px;height:5px;--d:15s;--w:-9s;--dx:-28px;--dy:44px"></i>
+    <i class="sunmote" style="left:40%;top:17%;width:3px;height:3px;--d:19s;--w:-12s;--dx:-18px;--dy:34px"></i>
+    <i class="sunmote" style="left:53%;top:29%;width:4px;height:4px;--d:16s;--w:-6s;--dx:-24px;--dy:38px"></i>
+    <i class="sunmote" style="left:44%;top:32%;width:4px;height:4px;--d:18s;--w:-15s;--dx:-22px;--dy:34px"></i>
+    <i class="sunmote" style="left:62%;top:33%;width:3px;height:3px;--d:14s;--w:-11s;--dx:-25px;--dy:40px"></i>
+    <i class="sunmote" style="left:50%;top:12%;width:3px;height:3px;--d:20s;--w:-2s;--dx:-18px;--dy:32px"></i>
+    <i class="sunmote" style="left:38%;top:26%;width:3px;height:3px;--d:16s;--w:-7s;--dx:-16px;--dy:30px"></i>
+    <i class="sunmote" style="left:56%;top:36%;width:4px;height:4px;--d:18s;--w:-13s;--dx:-22px;--dy:36px"></i>
+  </div>
+  <button class="hdr-btn" id="btnLight" type="button" aria-label="切换日夜">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      <path class="moon" d="M20 15.6A9 9 0 0 1 8.4 4 8.8 8.8 0 1 0 20 15.6Z"/>
+    </svg>
+  </button>
+  <!-- 角落静置重开按钮（开场隐藏） -->
+  <button class="hdr-btn" id="btnReset" type="button" hidden>重开一局</button>
+  <!-- 嵌在别的页面里时才出现，每一步都能离开；开局后「重开一局」排在它下面 -->
+  <button class="hdr-btn" id="btnExit" type="button" hidden>离开</button>
+  <script>
+    if (window.parent !== window && history.length > 1) {
+      btnExit.hidden = false;
+      btnExit.onclick = () => {
+        history.back();
+        // 退不动时直接回到进来的那一页
+        if (document.referrer.startsWith(location.origin)) setTimeout(() => location.replace(document.referrer), 700);
+      };
+    }
+  </script>
+
+  <nav class="steps" id="steps" hidden aria-label="抽牌步骤">
+    <span>洗牌</span> · <span>切牌</span> · <span>抽牌</span>
+  </nav>
+  <main class="main-stage" id="mainStage">
+    <!-- 阶段一：开场（对位认可版首屏 + 牌组可滑开/左右拨/点抬亮金/收回） -->
+    <section class="phase-view phase-open" id="viewOpen">
+      <div class="open-deck-stage" id="openDeckStage">
+        <div class="resting-deck-mount" id="openDeckMount"></div>
+      </div>
+
+      <div class="open-tabletop">
+        <h1 class="brand-title">星图塔罗</h1>
+        <p class="table-prompt" id="openPrompt">心里想着那件事，别说出口</p>
+        <div class="open-field-wrap">
+          <input class="query-input" id="questionInput" type="text" maxlength="48" placeholder="写下来也行，不写也行" autocomplete="off" aria-label="心里想问的事">
+        </div>
+        <button class="crimson-btn" id="btnOpenSpreads" type="button">开始</button>
+      </div>
+    </section>
+
+    <!-- 牌阵选择页（顶上返回 + 常见9种 + 更多/自定义/换牌 + 统一选中预览 + 开始洗牌） -->
+    <section class="sub-page spreads-view" id="viewSpreads" hidden aria-label="选择牌阵">
+      <header class="subview-head">
+        <button class="subview-back" id="btnSpreadsBack" type="button">‹ 返回</button>
+        <h2 class="subview-title">选择牌阵</h2>
+      </header>
+      <div class="subview-body spreads-body">
+        <div class="featured-grid" id="featuredGrid" role="group" aria-label="常见牌阵"></div>
+        <div class="open-actions-row">
+          <button class="open-util-btn" id="btnOpenCatalog" type="button">全部牌阵</button>
+          <button class="open-util-btn" id="btnOpenBuilder" type="button">自定义</button>
+          <button class="open-util-btn" id="btnOpenDecks" type="button">换牌 · <span id="openDeckBadge">韦特</span></button>
+        </div>
+        <div class="spread-preview" id="spreadPreview">
+          <div class="spread-preview-art" id="spreadPreviewArt"></div>
+          <div class="spread-preview-meta">
+            <div class="spread-preview-name" id="spreadPreviewName"></div>
+            <p class="spread-preview-when" id="spreadPreviewWhen"></p>
+          </div>
+        </div>
+      </div>
+      <div class="subview-foot">
+        <button class="crimson-btn" id="btnEnterShuffle" type="button">开始洗牌</button>
+      </div>
+    </section>
+
+    <!-- 更多牌阵目录 -->
+    <section class="sub-page catalog-view" id="viewCatalog" hidden aria-label="全部牌阵目录">
+      <header class="subview-head">
+        <button class="subview-back" id="btnCatalogBack" type="button">‹ 返回</button>
+        <h2 class="subview-title" id="catalogHeadTitle">全部牌阵</h2>
+      </header>
+      <div class="subview-body" id="catalogListPanel">
+        <div class="catalog-search-row">
+          <input class="catalog-search-input" id="catalogSearchInput" type="search" maxlength="24" placeholder="搜牌阵名字，比如凯尔特、二选一" autocomplete="off" aria-label="搜索牌阵">
+          <button class="catalog-clear-btn" id="btnCatalogClear" type="button" hidden>清空</button>
+        </div>
+        <div class="category-pills" id="catalogCategories" role="tablist" aria-label="牌阵分类"></div>
+        <p class="catalog-meta-line" id="catalogMetaLine"></p>
+        <div class="catalog-list" id="catalogList"></div>
+      </div>
+      <div class="subview-body catalog-detail" id="catalogDetailPanel" hidden>
+        <div class="detail-diagram-box" id="detailDiagramBox"></div>
+        <div class="detail-head-meta">
+          <div class="detail-name-row">
+            <h3 class="detail-name" id="detailName"></h3>
+            <span class="detail-tags" id="detailTags"></span>
+          </div>
+          <p class="detail-when" id="detailWhen"></p>
+          <p class="detail-tags" id="detailOrigin"></p>
+        </div>
+        <div class="detail-pos-list" id="detailPosList"></div>
+        <div class="reading-group" id="detailLinksBox"></div>
+      </div>
+      <div class="subview-foot" id="catalogDetailFoot" hidden>
+        <button class="crimson-btn" id="btnUseCatalogSpread" type="button">用这个牌阵</button>
+      </div>
+    </section>
+
+    <!-- 自定义牌阵 -->
+    <section class="sub-page builder-view" id="viewBuilder" hidden aria-label="自定义牌阵">
+      <header class="subview-head">
+        <button class="subview-back" id="btnBuilderBack" type="button">‹ 返回</button>
+        <h2 class="subview-title">自定义牌阵</h2>
+      </header>
+      <div class="subview-body">
+        <div class="saved-custom-section" id="savedCustomSection" hidden>
+          <div class="multi-reading-toolbar">
+            <span class="section-caption">已保存的牌阵（下次可直接再用）</span>
+            <button class="mini-action-btn" id="btnNewCustom" type="button">+ 新拼一个</button>
+          </div>
+          <div class="saved-custom-list" id="savedCustomList"></div>
+        </div>
+        <div class="builder-top-row">
+          <input class="builder-name-input" id="builderNameInput" type="text" maxlength="16" placeholder="给这个牌阵起个名" autocomplete="off" aria-label="牌阵名字">
+          <div class="builder-count-stepper" role="group" aria-label="选几张">
+            <button id="btnBuilderCountDec" type="button" aria-label="少一张">−</button>
+            <span class="builder-count-text" id="builderCountText">3 张</span>
+            <button id="btnBuilderCountInc" type="button" aria-label="多一张">+</button>
+          </div>
+        </div>
+        <p class="section-caption" id="builderTip" role="status">拖动下面的牌卡摆好位置，会自动吸附并且不重叠</p>
+        <div class="builder-stage" id="builderStage"></div>
+        <div class="builder-slot-chips" id="builderSlotChips" role="group" aria-label="选择编辑哪张牌位"></div>
+        <div class="builder-slot-fields">
+          <label class="builder-field-label">
+            <span id="builderSlotNameCaption">第 1 张名字</span>
+            <input class="builder-field-input" id="builderSlotNameInput" type="text" maxlength="12" placeholder="比如：现在、阻力、建议" autocomplete="off">
+          </label>
+          <label class="builder-field-label">
+            <span>这张问什么</span>
+            <input class="builder-field-input" id="builderSlotHintInput" type="text" maxlength="36" placeholder="写一句这个问题想问的话" autocomplete="off">
+          </label>
+        </div>
+      </div>
+      <div class="subview-foot">
+        <button class="crimson-btn" id="btnSaveCustomSpread" type="button">保存并使用</button>
+      </div>
+    </section>
+
+    <!-- 换牌组 -->
+    <section class="sub-page decks-view" id="viewDecks" hidden aria-label="换牌组">
+      <header class="subview-head">
+        <button class="subview-back" id="btnDecksBack" type="button">‹ 返回</button>
+        <h2 class="subview-title">换一套牌</h2>
+      </header>
+      <div class="subview-body">
+        <div class="deck-list" id="deckList"></div>
+        <p class="deck-credit">东多夫雷诺曼由 <a href="https://etteilla.org/en/collection-tos" target="_blank" rel="noopener">Etteilla Foundation</a> 扫描。全幅保留，缩放压缩。图片仅限非商业使用，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>。</p>
+      </div>
+      <div class="subview-foot">
+        <button class="crimson-btn" id="btnConfirmDeck" type="button">确定使用</button>
+      </div>
+    </section>
+
+    <section class="phase-view phase-overhand" id="viewOverhand" hidden>
+      <div class="oh-arena" id="ohArena">
+        <div class="oh-deck-center" id="ohDeckCenter">
+          <div class="oh-pool-layer" id="ohPoolLayer"></div>
+          <div class="oh-thumb-mark" id="ohThumbMark" aria-hidden="true"></div>
+          <div id="landingLine" hidden></div>
+          <output id="packetCount" hidden></output>
+        </div>
+      </div>
+      <div id="ohCtrlBar" class="controls">
+        <p class="table-prompt" id="ohPrompt">按住牌上下甩，觉得够了就停</p>
+        <div class="methods">
+          <button id="btnShuffleOverhand" aria-pressed="true">叠洗</button>
+          <button id="btnShuffleMix">混洗</button>
+        </div>
+        <div class="control-line">
+          <label class="number">洗几下<input id="ohCountInput" type="number" inputmode="numeric" min="1" max="99" value="7"></label>
+          <button class="bronze-btn" id="btnOhGo">帮我洗</button>
+          <button class="more" id="ohMore" aria-haspopup="dialog">更多</button>
+        </div>
+        <button class="crimson-btn" id="btnToCut">洗好了，去切牌</button>
+      </div>
+      <div id="mixArena" hidden>
+        <button class="hdr-btn back" id="backToStack">‹ 叠洗</button>
+        <p class="table-prompt" id="mixPrompt">手指按着牌画圈</p>
+        <div id="mixMount"></div>
+        <div id="mixCtrlBar">
+          <div class="stepper">
+            <button id="btnMixRoundsDec" aria-label="少一圈">−</button>
+            <label><input id="mixRoundsInput" type="number" inputmode="numeric" min="1" max="30" value="7" aria-label="搓几圈">圈</label>
+            <button id="btnMixRoundsInc" aria-label="多一圈">+</button>
+          </div>
+          <button class="bronze-btn" id="btnMixStart">帮我搓</button>
+          <button class="crimson-btn" id="btnMixGather">拢起来</button>
+        </div>
+      </div>
+      <dialog id="ohOptions">
+        <form method="dialog">
+          <header>叠洗手法<button formnovalidate aria-label="关闭">×</button></header>
+          <div class="control-line">
+            <label class="number">每下拨几张<input id="ohFixedInput" type="number" inputmode="numeric" min="1" placeholder="随手"></label>
+            <button id="btnOhTurnHalf" type="button" role="switch" aria-checked="false" class="bronze-btn">转半圈 · <span id="ohTurnHalfState">关</span></button>
+          </div>
+          <h3>拿一沓换个位置</h3>
+          <div class="move-row">
+            <label>从第几张<input id="cutStart" type="number" inputmode="numeric" min="1" value="1"></label>
+            <label>抽几张<input id="cutCount" type="number" inputmode="numeric" min="1" value="14"></label>
+            <label>放回第几张<input id="cutBefore" type="number" inputmode="numeric" min="1" value="1"></label>
+          </div>
+          <p class="subtle">先拿出来，再从剩下的牌顶数位置。</p>
+          <button type="button" class="bronze-btn" id="btnCut">挪好这沓</button>
+          <button class="more" id="saveSettings">好，继续洗</button>
+        </form>
+      </dialog>
+    </section>
+
+    <section class="phase-view" id="viewCut" hidden>
+      <button class="hdr-btn back" id="backToShuffle">‹ 洗牌</button>
+      <div id="cutArena"></div>
+      <div class="controls">
+        <p class="table-prompt" id="cutStatus" role="status">从牌上拖一沓放到旁边</p>
+        <div class="control-line">
+          <label class="number">分几沓<input id="pileCount" type="number" inputmode="numeric" min="2" max="3" value="3"></label>
+          <button class="bronze-btn" id="btnSplit">帮我切</button>
+        </div>
+        <button class="crimson-btn" id="btnToDraw">不切了</button>
+      </div>
+    </section>
+
+    <section class="phase-view phase-table" id="viewTable" hidden>
+      <div class="draw-dock" id="drawDock">
+        <div class="draw-spread-preview" id="drawSpreadPreview" hidden>
+          <div class="draw-spread-mini" id="drawSpreadMini"></div>
+          <p class="draw-target-title" id="drawTargetTitle"></p>
+          <p class="draw-target-hint" id="drawTargetHint"></p>
+        </div>
+        <div class="draw-deck-stage">
+          <div id="fan" role="group" aria-label="左右划，长按一张牌往上提">
+            <canvas id="fanArc" width="690" height="620" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="controls">
+          <p class="table-prompt" id="drawDeckMeta">划一划，长按一张往上提</p>
+          <div class="control-line">
+            <button class="arrow" id="fanPrev" aria-label="上一张">‹</button>
+            <label class="number">第<input id="drawNumInput" type="number" inputmode="numeric" min="1" aria-label="第几张">张</label>
+            <button class="arrow" id="fanNext" aria-label="下一张">›</button>
+            <button class="more" id="drawMore" aria-haspopup="dialog">更多</button>
+          </div>
+          <button class="crimson-btn" id="fanConfirm">抽出这张</button>
+        </div>
+        <dialog id="drawOptions">
+          <form method="dialog">
+            <header>换个抽法<button formnovalidate aria-label="关闭">×</button></header>
+            <button class="bronze-btn" type="button" id="btnDrawTop">从牌顶抽</button>
+            <button class="bronze-btn" type="button" id="btnDrawByNum">报数抽牌</button>
+          </form>
+        </dialog>
+      </div>
+
+      <div class="reading-altar" id="readingAltar">
+        <div class="slot-stage-wrap">
+          <div class="slot-frame" id="slotFrame">
+            <div class="slot-empty-mark" id="slotEmptyMark">
+              <span class="slot-numeral">I</span>
+              <span class="slot-caption">等你选牌</span>
+            </div>
+            <button class="card-slot-btn" id="cardSlotBtn" type="button" hidden aria-label="翻开所抽塔罗牌">
+              <span class="card-flipper" id="cardFlipper">
+                <span class="card-face card-back-face" id="slotBackFace"><img alt="" draggable="false"></span>
+                <span class="card-thickness" aria-hidden="true"></span>
+                <span class="card-face card-front-face" id="slotFrontFace"><img alt="" decoding="async"></span>
+              </span>
+            </button>
+            <span class="edge-gleam" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="altar-tabletop">
+          <p class="table-prompt" id="placedPrompt" hidden>点一下牌背，看看你抽到了什么</p>
+          <div class="reading-panel" id="readingPanel" hidden>
+            <h2 class="reading-title" id="readingTitle"></h2>
+            <p class="reading-en"><span id="readingEn"></span> · <span class="orient-text" id="readingOrient"></span></p>
+            <div class="reading-keywords" id="readingKeywords"></div>
+            <p class="reading-line" id="readingLine"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="multi-altar" id="multiAltar" hidden>
+        <div class="multi-spread-bar">
+          <span class="multi-spread-name" id="multiSpreadName"></span>
+          <span class="multi-spread-progress" id="multiSpreadProgress"></span>
+        </div>
+        <div class="spread-board-stage" id="spreadBoardStage">
+          <div class="spread-board" id="spreadBoard"></div>
+        </div>
+        <div class="multi-reading-panel" id="multiReadingPanel"></div>
+      </div>
+
+      <div class="phase-foot" id="tableFoot" hidden>
+        <button class="crimson-btn" id="btnFlipCard" type="button" hidden>翻开这张牌</button>
+        <button class="crimson-btn" id="btnNewReading" type="button" hidden>再问一件</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="full-reading-sheet" id="fullReadingSheet" hidden role="dialog" aria-modal="true" aria-label="完整牌阵解读">
+    <header class="subview-head">
+      <button class="subview-back" id="btnCloseFullReading" type="button">‹ 看牌阵</button>
+      <h2 class="subview-title" id="fullReadingTitle">牌阵完整解读</h2>
+    </header>
+    <div class="subview-body" id="fullReadingBody"></div>
+  </div>
+
+  <div class="flight-layer" id="flightLayer" aria-hidden="true"></div>
+
+  <!-- 牌面放大端详弹层 -->
+  <div class="zoom-backdrop" id="zoomBackdrop" hidden>
+    <div class="zoom-sheet" role="dialog" aria-modal="true" aria-labelledby="zoomTitle">
+      <div class="zoom-art" id="zoomArt"></div>
+      <div class="zoom-meta">
+        <div class="zoom-head">
+          <span class="zoom-title" id="zoomTitle"></span>
+          <span class="orient-tag" id="zoomOrient"></span>
+        </div>
+        <div class="zoom-en" id="zoomEn"></div>
+        <p class="zoom-line" id="zoomLine"></p>
+      </div>
+      <button class="crimson-btn zoom-close" id="btnZoomClose" type="button">合上牌面</button>
+    </div>
+  </div>
+</div>
+
+<script src="tarot-cards.js?v=4"></script>
+<script src="tarot-spreads.js?v=1"></script>
+<script src="tarot-engine.js?v=10"></script>
+<script src="lenormand.js?v=2"></script>
+<script src="tarot-decks.js?v=1"></script>
+<script src="custom-spreads.js?v=1"></script>
+<script src="tarot-meanings.js?v=1"></script>
+<script src="tarot-reading.js?v=1"></script>
+<script src="scene-fx.js?v=25"></script>
+<script src="mix.js?v=8"></script>
+<script src="spread-ui.js?v=3"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>

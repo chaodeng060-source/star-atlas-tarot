@@ -1,0 +1,43 @@
+.mix-canvas {
+  display:block;
+  width:100%; height:100%;
+  touch-action:none; user-select:none; -webkit-touch-callout:none; cursor:grab;
+}
+.mix-canvas:active { cursor:grabbing; }
+#mixArena { position:absolute; inset:0; }
+#mixMount { position:absolute; inset:max(60px,calc(env(safe-area-inset-top) + 58px)) 0 90px; overflow:hidden; touch-action:none; }
+#mixPrompt {
+  position:absolute; top:max(42px,calc(env(safe-area-inset-top) + 36px)); width:100%; font-size:14px;
+  transition:opacity .16s; pointer-events:none; z-index:1;
+}
+#mixCtrlBar {
+  position:absolute; inset:auto 0 0; height:90px;
+  padding:0 9px max(5px,env(safe-area-inset-bottom));
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(transparent,#090402b5); transition:opacity .16s;
+}
+#mixCtrlBar .crimson-btn { margin:0; width:min(28%,106px); letter-spacing:2px; text-indent:2px; }
+#mixCtrlBar .bronze-btn { width:min(23%,85px); padding:0 3px; background:#24120bee; }
+.stepper { gap:0; padding:0; }
+.stepper label { gap:3px; font-size:13px; }
+.stepper input[type=number] { width:36px; }
+.stepper button { min-width:37px; font-size:20px; }
+@media(max-width:346px) {
+  #mixCtrlBar { gap:5px; padding-inline:6px; }
+  .stepper button { min-width:33px; }
+}
+#mixArena.started #mixPrompt, #mixArena.touching #mixCtrlBar { opacity:0; pointer-events:none; }
+.demo-mix {
+  height:66px; width:58%; margin:auto;
+  background:none; display:flex; justify-content:space-between;
+  animation:circles 1.7s .64s both;
+}
+.demo-mix svg { width:48px; fill:#fff5d7ab; stroke:#fff3ceeb; stroke-width:2; }
+.demo-mix svg:first-child { transform:scaleX(-1); }
+@keyframes circles {
+  0% { opacity:0; transform:translate(0,65px); }
+  22% { opacity:1; transform:translate(-40px,43px); }
+  48% { transform:translate(-56px,0); }
+  77% { opacity:1; transform:translate(-40px,-48px); }
+  100% { opacity:0; transform:translate(0,-65px); }
+}

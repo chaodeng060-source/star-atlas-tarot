@@ -1,0 +1,33 @@
+MIT License
+
+Copyright (c) 2026 Seith
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+第三方与随附素材说明：
+
+- `src/veiled_stars/web/cards/rws/` 下的 78 张牌面与牌背来自 1909 年
+  Rider–Waite–Smith「Roses & Lilies」版，属于公有领域素材，其权利依据见
+  同目录的 `LICENSE` 文件，不受本项目 MIT 许可影响。
+- 78 张基础牌意中文文本为本项目原创，随代码一并以 MIT 许可发布，来源边界见
+  `tools/tarot_meaning_builder/provenance/THIRD_PARTY_SOURCES.md`。
+- 首页背景图不随仓库分发，需部署者自备，见
+  `src/veiled_stars/web/assets/README.md`。
